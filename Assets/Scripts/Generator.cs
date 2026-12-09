@@ -5,51 +5,64 @@ public class Generator : MonoBehaviour
 {
     public bool activated = false;
 
+    [Header("Interaction")]
+    public float interactRange = 2.5f; // how close player must be to push E
+
+    [Header("Visuals")]
+    public Light statusLight; // light turns red to green
+    public Color offColor = Color.red;
+    public Color onColor = Color.green;
+
     [Header("Audio")]
     public AudioSource audioSource;
     public AudioClip activationSound;
 
-    private SpriteRenderer spriteRenderer;
+    private Transform player;
 
     private void Start()
     {
-        // get generator's sprite renderer
-        spriteRenderer = GetComponent<SpriteRenderer>();
+        // find the player by tag 
+        GameObject p = GameObject.FindGameObjectWithTag("Player");
+        if (p != null)
+        {
+            player = p.transform;
+        }
+
+        if (statusLight != null)
+        {
+            statusLight.color = offColor;
+        }
     }
 
     private void Update()
     {
-        // allow activation with E only if generator is not already active
-        if (!activated && Input.GetKeyDown(KeyCode.E))
+        if (activated || player == null)
         {
-            // check whether player is within interaction range
-            Collider2D player = Physics2D.OverlapCircle(
-                transform.position, 1.5f
-            );
+            return;
+        }
 
-            if (player != null && player.CompareTag("Player"))
-            {
-                ActivateGenerator();
-            }
+        // activate with E when player is close enough
+        if (Input.GetKeyDown(KeyCode.E) && Vector3.Distance(transform.position, player.position) <= interactRange)
+        {
+            ActivateGenerator();
         }
     }
 
     private void ActivateGenerator()
     {
-        // mark generator as activated and change color
         activated = true;
-        spriteRenderer.color = Color.green;
 
-        // notify manager to update generator progress
-        GeneratorManager manager =
-            FindFirstObjectByType<GeneratorManager>();
+        if (statusLight != null)
+        {
+            statusLight.color = onColor;
+        }
 
+        // tell manager a generator was turned on
+        GeneratorManager manager = FindAnyObjectByType<GeneratorManager>();
         if (manager != null)
         {
             manager.GeneratorActivated();
         }
-
-        // play generator activation sound
         if (audioSource != null && activationSound != null)
         {
             audioSource.PlayOneShot(activationSound);
