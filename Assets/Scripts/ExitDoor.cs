@@ -1,59 +1,110 @@
 
 using UnityEngine;
+using TMPro;
 
 public class ExitDoor : MonoBehaviour
 {
-    private SpriteRenderer spriteRenderer;
-    private bool unlocked = false;
+    [Header("interaction")]
+    public Transform panel; // button next to exit sign
+    public float interactRange = 2.5f;
+    public TextMeshPro promptText; // 3D text shown near the panel
+
+    [Header("Visuals")]
+    public Light statusLight;
+    public Color lockedColor = Color.red; // red = no power, green = power on
+    public Color unlockedColor = Color.green;
+
+    private bool powered = false;
+    private bool used = false;
+    private GeneratorManager generatorManager;
+    private Transform player;
 
     private void Start()
     {
-        // initialize exit door in locked state
-        spriteRenderer = GetComponent<SpriteRenderer>();
-        spriteRenderer.color = Color.red;
+        generatorManager = FindAnyObjectByType<GeneratorManager>();
+
+        GameObject p = GameObject.FindGameObjectWithTag("Player");
+        if (p != null)
+        {
+            player = p.transform;
+        }
+
+        if (statusLight != null)
+        {
+            statusLight.color = lockedColor;
+        }
+
+        if (promptText != null)
+        {
+            promptText.gameObject.SetActive(false);
+        }
     }
 
     private void Update()
     {
-        // check whether all 3 generators have been activated
-        GeneratorManager manager =
-            FindFirstObjectByType<GeneratorManager>();
-
-        if (manager != null && manager.generatorsActivated >= 3)
+        if (generatorManager == null || player == null || used)
         {
-            UnlockExit();
+            return;
         }
-    }
 
-    private void UnlockExit()
-    {
-        // prevent exit from being unlocked multiple times
-        if (unlocked)
-            return;
+        int total = generatorManager.GetTotalGenerators();
+        int remaining = Mathf.Max(0, total - generatorManager.generatorsActivated);
 
-        // unlock exit and change color to green
-        unlocked = true;
-        spriteRenderer.color = Color.green;
-
-        Debug.Log("Exit unlocked!");
-    }
-
-    private void OnTriggerEnter2D(Collider2D other)
-    {
-        // prevent player from escaping before unlocking exit
-        if (!unlocked)
-            return;
-
-        // trigger victory when player enters unlocked exit
-        if (other.CompareTag("Player"))
+        // power up once every generator is on
+        if (!powered && total > 0 && remaining == 0)
         {
-            GameManager manager =
-                FindFirstObjectByType<GameManager>();
-
-            if (manager != null)
+            powered = true;
+            if (statusLight != null)
             {
-                manager.Victory();
+                statusLight.color = unlockedColor;
             }
         }
+
+        // is the player close enough to the button
+        Transform checkFrom = panel != null ? panel : transform;
+        bool near = Vector3.Distance(checkFrom.position, player.position) <= interactRange;
+
+        // show right message when player is close
+        if (promptText != null)
+        {
+            promptText.gameObject.SetActive(near);
+
+            if (near)
+            {
+                if (powered)
+                {
+                    promptText.text = "Power restored \nPress E to exit";
+                }
+                else
+                {
+                    promptText.text = "Need " + remaining + " more generator" + (remaining == 1 ? "" : "s") + "\nto power the door";
+                }
+            }
+        }
+
+        if (near && powered && Input.GetKeyDown(KeyCode.E))
+        {
+            Escape();
+        }
+    }
+
+    private void Escape()
+    {
+        used = true;
+
+        if (promptText != null)
+        {
+            promptText.gameObject.SetActive(false);
+        }
+
+        // show victory screen
+        GameManager gameManager = FindAnyObjectByType<GameManager>();
+
+        if (gameManager != null)
+        {
+            gameManager.Victory();
+        }
+
+        Debug.Log("Escaped! Victory!");
     }
 }
