@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using TMPro;
 
 public class Generator : MonoBehaviour
 {
@@ -12,6 +13,9 @@ public class Generator : MonoBehaviour
     public Light statusLight; // light turns red to green
     public Color offColor = Color.red;
     public Color onColor = Color.green;
+
+    [Header("Prompt")]
+    public TextMeshPro promptText;
 
     [Header("Audio")]
     public AudioSource audioSource;
@@ -32,17 +36,36 @@ public class Generator : MonoBehaviour
         {
             statusLight.color = offColor;
         }
+
+        if (promptText != null)
+        {
+            promptText.gameObject.SetActive(false);
+        }
     }
 
     private void Update()
     {
-        if (activated || player == null)
+        if (player == null)
         {
             return;
         }
 
-        // activate with E when player is close enough
-        if (Input.GetKeyDown(KeyCode.E) && Vector3.Distance(transform.position, player.position) <= interactRange)
+        bool near = Vector3.Distance(transform.position, player.position) <= interactRange;
+
+        // show the prompt only when close and not yet activated
+        if (promptText != null)
+        {
+            bool show = near && !activated;
+            promptText.gameObject.SetActive(show);
+
+            // turn the text to face the camera so its always readable
+            if (show && Camera.main != null)
+            {
+                promptText.transform.rotation = Quaternion.LookRotation(promptText.transform.position - Camera.main.transform.position);
+            }
+        }
+
+        if (!activated && near && Input.GetKeyDown(KeyCode.E))
         {
             ActivateGenerator();
         }
