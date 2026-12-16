@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 2309308364850592520}
   - component: {fileID: 3262133532997142431}
   - component: {fileID: 7934423547579011933}
-  - component: {fileID: 2079274433958031023}
   m_Layer: 0
   m_Name: Point Light
   m_TagString: Untagged
@@ -128,26 +127,6 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
---- !u!114 &2079274433958031023
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2364059406712802393}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 83613874d8b65425ab6e10c31464268f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Generator
-  activated: 0
-  interactRange: 2.5
-  statusLight: {fileID: 3262133532997142431}
-  offColor: {r: 1, g: 0, b: 0, a: 1}
-  onColor: {r: 0, g: 1, b: 0, a: 1}
-  promptText: {fileID: 0}
-  audioSource: {fileID: 0}
-  activationSound: {fileID: 0}
 --- !u!1 &7138380499110810995
 GameObject:
   m_ObjectHideFlags: 0
