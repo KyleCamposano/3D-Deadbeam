@@ -1,13 +1,11 @@
-
 using UnityEngine;
-using UnityEngine.Rendering.Universal;
 
 public class EnemySpawner : MonoBehaviour
 {
     [Header("Enemy Settings")]
     public GameObject enemyPrefab;
     public Transform player;
-    public Light2D flashlight;
+    public Light flashlight;
 
     [Header("Spawn Locations")]
     public Transform[] spawnPoints;
@@ -18,7 +16,7 @@ public class EnemySpawner : MonoBehaviour
     public void SpawnEnemies()
     {
         // ensure enemy prefab and spawn locs are assigned
-        if (enemyPrefab == null || spawnPoints.Length == 0)
+        if (enemyPrefab == null || spawnPoints == null || spawnPoints.Length == 0)
             return;
 
         // spawn addtl enemies whenever a generator is activated
